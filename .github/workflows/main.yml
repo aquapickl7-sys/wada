@@ -14,8 +14,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.2.1
-      - run: gradle build
+      - name: Build
+        run: |
+          DIR=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -1)")
+          echo "Building in $DIR"
+          cd "$DIR"
+          gradle build
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp build/libs/applewatch-1.0.0.jar "$GITHUB_WORKSPACE/out/"
       - uses: actions/upload-artifact@v4
         with:
           name: applewatch-jar
-          path: build/libs/applewatch-1.0.0.jar
+          path: out/applewatch-1.0.0.jar
+          
