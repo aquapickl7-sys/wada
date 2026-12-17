@@ -1,7 +1,8 @@
-name: Build jar
+name: Build Fabric mod jar
 on:
   push:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -10,20 +11,23 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 9.2.1
-      - name: Build
+          gradle-version: '9.2.1'
+      - name: Build mod
+        shell: bash
         run: |
-          DIR=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -1)")
-          echo "Building in $DIR"
-          cd "$DIR"
+          PROJECT_DIR="$(find . -name settings.gradle -not -path '*/.git/*' -printf '%h\\n' | head -n 1)"
+          if [ -z "$PROJECT_DIR" ]; then
+            echo 'Could not find settings.gradle. Make sure the Fabric project folder is committed.'
+            exit 1
+          fi
+          echo "Building in $PROJECT_DIR"
+          cd "$PROJECT_DIR"
           gradle build
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          cp build/libs/applewatch-1.0.0.jar "$GITHUB_WORKSPACE/out/"
       - uses: actions/upload-artifact@v4
         with:
-          name: applewatch-jar
-          path: out/applewatch-1.0.0.jar
-          
+          name: applewatch-fabric-1.21.11
+          path: '**/build/libs/applewatch-1.0.0.jar'
+          if-no-files-found: error
